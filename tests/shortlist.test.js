@@ -8,14 +8,15 @@ import {shortlistProject, applyShortlistPreset, shortlistURL} from '../src/short
 const entries=JSON.parse(readFileSync(new URL('../public/shortlist/manifest.json',import.meta.url),'utf8'));
 
 test('every shortlisted SVG is placed within the correct physical face with no mirroring',()=>{
-  assert.equal(entries.length,20);
-  assert.equal(new Set(entries.map(entry=>entry.id)).size,20);
+  assert.equal(entries.length,21);
+  assert.equal(new Set(entries.map(entry=>entry.id)).size,entries.length);
   assert.equal(entries.filter(entry=>entry.format==='square').length,8);
   for(const entry of entries){
-    const original=readFileSync(new URL('../public/shortlist/originals/'+entry.source,import.meta.url));
+    const sourcePath=entry.sourcePath ?? 'originals/'+entry.source;
+    const original=readFileSync(new URL('../public/shortlist/'+sourcePath,import.meta.url));
     assert.equal(createHash('sha256').update(original).digest('hex'),entry.sourceHash);
     const project=validateProject(shortlistProject(entry));
-    assert.equal(project.bar.relief,.55);assert.equal(project.bar.bevel,.25);
+    assert.equal(project.bar.relief,.55);assert.equal(project.bar.bevel,entry.bevel??.25);
     const square=entry.format==='square';
     assert.deepEqual([project.bar.width,project.bar.height,project.bar.thickness],[85,square?85:147,square?3.2:6]);
     const form=project.objects[0];
@@ -34,7 +35,7 @@ test('switching presets updates dimensions and restores approved placement witho
   p.scene.explode=1;
   p.traceId='T01';
   const material=p.layers[0].color;
-  for(const id of ['asset-26','asset-23','asset-8','asset-22','asset-26']){
+  for(const id of ['asset-26','asset-23','azura-mondrian','asset-8','asset-22','asset-26']){
     const entry=entries.find(entry=>entry.id===id);
     applyShortlistPreset(p,entry);
     const fresh=shortlistProject(entry);
@@ -43,6 +44,8 @@ test('switching presets updates dimensions and restores approved placement witho
     assert.equal(p.layers[1].artwork,'data:image/png;base64,YQ==');
     assert.equal(p.layers[0].color,material);
     assert.equal(p.scene.explode,0);
+    assert.equal(p.scene.background,fresh.scene.background);
+    assert.equal(p.scene.recessShade,fresh.scene.recessShade);
     assert.equal(p.traceId,undefined);
     assert.deepEqual(p.layers.map(layer=>layer.visible),[true,false,false,false]);
     validateProject(p);

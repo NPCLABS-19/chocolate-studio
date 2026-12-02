@@ -79,7 +79,18 @@ export class MockupRenderer {
         const floor=new THREE.Mesh(vector.floor,mat);floor.receiveShadow=true;this.product.add(floor);const recess=new THREE.Mesh(geo,mat);recess.receiveShadow=true;recess.castShadow=true;this.product.add(recess);const bottom=slab(w+16,h+16,1.4,mat);bottom.position.z=-p.bar.relief-1.2;this.product.add(bottom);
       }else{
         const chocolate=p.layers.find(l=>l.type==='chocolate');
-        if(chocolate?.visible){const mat=new THREE.MeshPhysicalMaterial({color:chocolate.color,roughness:chocolate.roughness,metalness:0,ior:1.45,specularIntensity:.55,envMapIntensity:.5,clearcoat:.08,clearcoatRoughness:.28,bumpMap:this.chocolateGrain,bumpScale:.008});const base=slab(w,h,t,mat);this.product.add(base);const surface=new THREE.Mesh(geo,mat);surface.position.z=t/2-.012;surface.castShadow=true;surface.receiveShadow=true;this.product.add(surface);}else geo.dispose();
+        if(chocolate?.visible){
+          const mat=new THREE.MeshPhysicalMaterial({color:chocolate.color,roughness:chocolate.roughness,metalness:0,ior:1.45,specularIntensity:.55,envMapIntensity:.5,clearcoat:.08,clearcoatRoughness:.28,bumpMap:this.chocolateGrain,bumpScale:.008});
+          const shade=p.scene.recessShade??1;
+          const baseMat=shade<1?mat.clone():mat;
+          if(shade<1)baseMat.color.multiplyScalar(shade);
+          this.product.add(slab(w,h,t,baseMat));
+          const surface=new THREE.Mesh(geo,mat);
+          surface.position.z=t/2-.012;
+          surface.castShadow=true;
+          surface.receiveShadow=true;
+          this.product.add(surface);
+        }else geo.dispose();
         p.layers.filter(l=>l.type!=='chocolate').forEach((l,i)=>this.product.add(this.wrapper(l,i,p)));
       }
       if(dimensionsChanged)this.resetCamera();this.host.dataset.ready='true';this.host.querySelector('.loading')?.remove();this.renderer.render(this.scene,this.camera);this.host.dispatchEvent(new Event('modelready'));

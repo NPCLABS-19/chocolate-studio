@@ -12,6 +12,7 @@ export function applyShortlistPreset(project, entry) {
   const {width, height} = dimensions;
   project.name = `${entry.number} · ${entry.name}`;
   project.bar = {...dimensions, ...RELIEF_DEFAULTS};
+  if (entry.bevel !== undefined) project.bar.bevel = entry.bevel;
   project.barFormatVersion = 3;
   project.appearanceVersion = 2;
   project.shortlistId = entry.id;
@@ -36,7 +37,13 @@ export function applyShortlistPreset(project, entry) {
       layer.roughness = CHOCOLATE_APPEARANCE.roughness;
     }
   }
-  Object.assign(project.scene, {background: CHOCOLATE_APPEARANCE.background, explode: 0, light: 1.2, shadow: true});
+  Object.assign(project.scene, {
+    background: entry.background ?? CHOCOLATE_APPEARANCE.background,
+    recessShade: entry.recessShade ?? 1,
+    explode: 0,
+    light: 1.2,
+    shadow: true
+  });
   return project;
 }
 

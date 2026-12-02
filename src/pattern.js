@@ -124,5 +124,6 @@ export function validateProject(p) {
     if(l.artwork&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(l.artwork))throw Error('Artwork must be an embedded PNG, JPEG or WebP.');
   }
   if(!p.scene||!color(p.scene.background)||!finite(p.scene.explode,0,1)||!finite(p.scene.light,.5,2))throw Error('Scene settings are invalid.');
+  if(p.scene.recessShade!==undefined&&!finite(p.scene.recessShade,.45,1))throw Error('Recess shading is outside the supported range.');
   p.name=String(p.name||'Untitled').slice(0,100);p.symmetry={x:!!p.symmetry?.x,y:!!p.symmetry?.y};return p;
 }

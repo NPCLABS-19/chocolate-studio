@@ -80,7 +80,18 @@ function updateHistory(){$('[data-action="undo"]').disabled=!history.length;$('[
 function persist(){clearTimeout(saveTimer);$('#save-state').textContent='Saving…';saveTimer=setTimeout(()=>{try{localStorage.setItem(project.shortlistId?KEY:requestedTrace?KEY+'-'+requestedTrace:requestedFrame?KEY+'-'+requestedFrame:KEY,JSON.stringify(project));$('#save-state').textContent='Saved on this device';}catch{$('#save-state').textContent='Save project to keep changes';status('Browser storage is full. Use Save project to keep your artwork.');}},400);}
 let renderer;
 try{renderer=new MockupRenderer($('#preview'),status);renderer.mode=view;}catch{ $('#preview').innerHTML='<div class="render-error">3D needs WebGL. Enable graphics acceleration in your browser, then reload. The pattern editor and project exports still work.</div>';status('3D is unavailable in this browser.');}
-function scheduleModel(){clearTimeout(timer);const r=++previewRevision;timer=setTimeout(async()=>{if(renderer){await renderer.update(clone(project));if(r===previewRevision)$('#surface-status').textContent=view==='mould'?'Inverse cavity preview · Custom tooling':'Continuous relief · No portion grid';}},100);}
+function scheduleModel(){
+  clearTimeout(timer);
+  const revision=++previewRevision;
+  timer=setTimeout(async()=>{
+    if(!renderer)return;
+    await renderer.update(clone(project));
+    if(revision!==previewRevision)return;
+    const count=shortlistEntries.find(entry=>entry.id===project.shortlistId)?.portionCount;
+    $('#surface-status').textContent=view==='mould'?'Inverse cavity preview · Custom tooling'
+      :count?`${count} offset tiles · Engraved face`:'Continuous relief · No portion grid';
+  },100);
+}
 function changed(repaint=true){renderBarFormats();if(repaint){renderDrawing();renderObjectList();}scheduleModel();persist();}
 function renderTools(){const names={select:'Select',freehand:'Draw',line:'Line',leaf:'Leaf',ellipse:'Ellipse',diamond:'Diamond',rect:'Rectangle',erase:'Erase'};$('#tools').innerHTML=Object.entries(names).map(([id,label])=>`<button class="tool ${tool===id?'active':''}" data-tool="${id}" title="${label}">${icon(id==='freehand'?'pen':id==='erase'?'trash':id)}<span>${label}</span></button>`).join('');$('#drawing').dataset.tool=tool;renderSelection();}
 function renderPresets(){renderShortlist();$('#key-presets').innerHTML=traceEntries.map(entry=>`<button data-key-preset="${entry.id}" class="${project.traceId===entry.id?'active':''}" aria-label="Load ${esc(entry.name)}" aria-pressed="${project.traceId===entry.id}"><img src="./library/traces/${entry.id}-relief.svg" alt="" width="56" height="112"><span>${esc(entry.name.replace(' drawing','').replace('Catalogue ',''))}</span></button>`).join('');$('#presets').innerHTML=['door','botanical','sun','blank'].map(name=>{const p={...initialProject(),objects:preset(name)};return `<button data-preset="${name}" title="Load ${name} pattern"><span>${svgDocument(p).replace('width="49.8mm" height="99mm"','width="38" height="74"')}</span>${name==='door'?'Doorway':name[0].toUpperCase()+name.slice(1)}</button>`;}).join('');}
