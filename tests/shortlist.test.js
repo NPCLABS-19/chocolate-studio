@@ -8,7 +8,7 @@ import {shortlistProject, applyShortlistPreset, shortlistURL} from '../src/short
 const entries=JSON.parse(readFileSync(new URL('../public/shortlist/manifest.json',import.meta.url),'utf8'));
 
 test('every shortlisted SVG is placed within the correct physical face with no mirroring',()=>{
-  assert.equal(entries.length,21);
+  assert.equal(entries.length,23);
   assert.equal(new Set(entries.map(entry=>entry.id)).size,entries.length);
   assert.equal(entries.filter(entry=>entry.format==='square').length,8);
   for(const entry of entries){
@@ -35,7 +35,7 @@ test('switching presets updates dimensions and restores approved placement witho
   p.scene.explode=1;
   p.traceId='T01';
   const material=p.layers[0].color;
-  for(const id of ['asset-26','asset-23','azura-mondrian','asset-8','asset-22','asset-26']){
+  for(const id of ['asset-26','asset-23','azura-mondrian','azura-mondrian-clean-stamp','azura-mondrian-angular-pod','asset-8','asset-22','asset-26']){
     const entry=entries.find(entry=>entry.id===id);
     applyShortlistPreset(p,entry);
     const fresh=shortlistProject(entry);
